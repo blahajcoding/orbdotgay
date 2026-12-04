@@ -8,12 +8,19 @@
     const SPAWN_INTERVAL_MS = 1400;
 
     const PALETTE = [
-        { light: "#f7e6ff", mid: "#d69bff", dark: "#8c4bc9", spark: "#ecd1ff" },
-        { light: "#ffe0f1", mid: "#ff88c8", dark: "#c73d88", spark: "#ff9ed4" },
-        { light: "#dff1ff", mid: "#7ec4ff", dark: "#3b82d6", spark: "#9ed4ff" },
-        { light: "#fff2cc", mid: "#ffc86b", dark: "#d4842a", spark: "#ffd98c" },
-        { light: "#dcfff4", mid: "#7be8c6", dark: "#2fa383", spark: "#9ff5da" },
-        { light: "#ffe1df", mid: "#ff8a8a", dark: "#c74453", spark: "#ffa6a6" }
+        { light: "#7bb5d9", mid: "#528eb8", dark: "#2c5678" }, // baby blue
+        { light: "#d987b3", mid: "#b55d8f", dark: "#733059" }, // pink
+        { light: "#b28cd9", mid: "#865cb5", dark: "#4e2e75" }  // purple
+    ];
+
+    const CONFETTI_COLORS = [
+        "#8bc6ec",
+        "#63a4d1",
+        "#eb9ec7",
+        "#cf6ea3",
+        "#c9a6f0",
+        "#9c70cf",
+        "#ecd1ff"
     ];
 
     let idCounter = 0;
@@ -89,13 +96,13 @@
         const defs = document.createElementNS(SVG_NS, "defs");
         const grad = document.createElementNS(SVG_NS, "radialGradient");
         grad.setAttribute("id", gradId);
-        grad.setAttribute("cx", "34%");
-        grad.setAttribute("cy", "28%");
-        grad.setAttribute("r", "68%");
+        grad.setAttribute("cx", "38%");
+        grad.setAttribute("cy", "32%");
+        grad.setAttribute("r", "82%");
 
         const stops = [
             ["0%", color.light],
-            ["48%", color.mid],
+            ["55%", color.mid],
             ["100%", color.dark]
         ];
         for (const [offset, stopColor] of stops) {
@@ -111,7 +118,7 @@
         stringPath.setAttribute("class", "balloon-string");
         stringPath.setAttribute("d", "M32 76 C26 90, 38 104, 31 118 C28 124, 33 128, 32 132");
         stringPath.setAttribute("fill", "none");
-        stringPath.setAttribute("stroke", "rgba(236, 209, 255, 0.34)");
+        stringPath.setAttribute("stroke", "rgba(236, 209, 255, 0.28)");
         stringPath.setAttribute("stroke-width", "1.4");
         stringPath.setAttribute("stroke-linecap", "round");
         svg.appendChild(stringPath);
@@ -133,44 +140,57 @@
         bodyGroup.appendChild(bulb);
 
         const highlight = document.createElementNS(SVG_NS, "path");
-        highlight.setAttribute("d", "M16 25 C17 16, 23 11, 29 10");
+        highlight.setAttribute("d", "M16.5 25 C17.5 16.5, 23 11.5, 28.5 10.5");
         highlight.setAttribute("fill", "none");
-        highlight.setAttribute("stroke", "rgba(255, 255, 255, 0.55)");
-        highlight.setAttribute("stroke-width", "3.2");
+        highlight.setAttribute("stroke", "rgba(255, 255, 255, 0.22)");
+        highlight.setAttribute("stroke-width", "2.4");
         highlight.setAttribute("stroke-linecap", "round");
         bodyGroup.appendChild(highlight);
 
         const highlightDot = document.createElementNS(SVG_NS, "circle");
-        highlightDot.setAttribute("cx", "15.5");
-        highlightDot.setAttribute("cy", "33");
-        highlightDot.setAttribute("r", "1.8");
-        highlightDot.setAttribute("fill", "rgba(255, 255, 255, 0.48)");
+        highlightDot.setAttribute("cx", "16");
+        highlightDot.setAttribute("cy", "32.5");
+        highlightDot.setAttribute("r", "1.5");
+        highlightDot.setAttribute("fill", "rgba(255, 255, 255, 0.18)");
         bodyGroup.appendChild(highlightDot);
 
         svg.appendChild(bodyGroup);
         return { svg, bodyGroup };
     }
 
-    function spawnPopSparks(x, y, sparkColor) {
+    function spawnConfettiBurst(x, y, primaryColor) {
         const burst = document.createElement("div");
         burst.className = "balloon-burst";
         burst.style.left = `${x}px`;
         burst.style.top = `${y}px`;
 
-        const count = 8;
+        const count = 24;
         for (let i = 0; i < count; i++) {
-            const spark = document.createElement("span");
-            spark.className = "balloon-spark";
-            const angle = (Math.PI * 2 * i) / count + rand(-0.25, 0.25);
-            const dist = rand(22, 44);
-            spark.style.setProperty("--dx", `${Math.cos(angle) * dist}px`);
-            spark.style.setProperty("--dy", `${Math.sin(angle) * dist}px`);
-            spark.style.backgroundColor = i % 2 === 0 ? sparkColor : "#ECD1FF";
-            burst.appendChild(spark);
+            const piece = document.createElement("span");
+            const shape = i % 5 === 0 ? "confetti-dot" : i % 3 === 0 ? "confetti-square" : "confetti-ribbon";
+            piece.className = `balloon-confetti ${shape}`;
+
+            const angle = (Math.PI * 2 * i) / count + rand(-0.35, 0.35);
+            const speed = rand(36, 92);
+            const dx = Math.cos(angle) * speed;
+            const dy = Math.sin(angle) * speed - rand(12, 34);
+            const driftX = dx + rand(-22, 22);
+            const fallY = dy + rand(55, 115);
+            const spin = rand(220, 620) * (Math.random() < 0.5 ? -1 : 1);
+            const duration = rand(0.8, 1.15);
+
+            piece.style.setProperty("--dx", `${dx.toFixed(1)}px`);
+            piece.style.setProperty("--dy", `${dy.toFixed(1)}px`);
+            piece.style.setProperty("--fx", `${driftX.toFixed(1)}px`);
+            piece.style.setProperty("--fy", `${fallY.toFixed(1)}px`);
+            piece.style.setProperty("--rot", `${spin.toFixed(0)}deg`);
+            piece.style.setProperty("--confetti-dur", `${duration.toFixed(2)}s`);
+            piece.style.backgroundColor = i % 3 === 0 ? primaryColor : pick(CONFETTI_COLORS);
+            burst.appendChild(piece);
         }
 
         layer.appendChild(burst);
-        setTimeout(() => burst.remove(), 520);
+        setTimeout(() => burst.remove(), 1250);
     }
 
     function spawnBalloon({ delay = 0, staticCorner = null } = {}) {
@@ -230,7 +250,7 @@
             event.stopPropagation();
 
             const rect = bodyGroup.getBoundingClientRect();
-            spawnPopSparks(rect.left + rect.width / 2, rect.top + rect.height / 2, color.spark);
+            spawnConfettiBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, color.light);
             wrapper.classList.add("balloon-popping");
             setTimeout(() => wrapper.remove(), 160);
         });

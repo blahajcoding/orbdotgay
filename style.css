@@ -780,13 +780,28 @@ h3 {
   z-index: 51;
 }
 
-.balloon-spark {
+.balloon-confetti {
   position: absolute;
+  border-radius: 2px;
+  transform: translate(-50%, -50%);
+  animation: confetti-pop var(--confetti-dur, 0.95s) cubic-bezier(0.12, 0.8, 0.28, 1) forwards;
+  will-change: transform, opacity;
+}
+
+.confetti-ribbon {
+  width: 9px;
+  height: 4px;
+}
+
+.confetti-square {
   width: 6px;
   height: 6px;
+}
+
+.confetti-dot {
+  width: 5px;
+  height: 5px;
   border-radius: 999px;
-  transform: translate(-50%, -50%);
-  animation: spark-burst 0.48s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 @keyframes balloon-float {
@@ -826,13 +841,23 @@ h3 {
   }
 }
 
-@keyframes spark-burst {
+@keyframes confetti-pop {
   0% {
-    transform: translate(-50%, -50%) scale(1);
+    transform: translate3d(-50%, -50%, 0) scale(0.9) rotate(0deg);
+    opacity: 1;
+  }
+  32% {
+    transform: translate3d(calc(-50% + var(--dx)), calc(-50% + var(--dy)), 0)
+      scale(1.05)
+      rotate(calc(var(--rot) * 0.45))
+      rotateX(160deg);
     opacity: 1;
   }
   100% {
-    transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(0.2);
+    transform: translate3d(calc(-50% + var(--fx)), calc(-50% + var(--fy)), 0)
+      scale(0.65)
+      rotate(var(--rot))
+      rotateX(480deg);
     opacity: 0;
   }
 }
