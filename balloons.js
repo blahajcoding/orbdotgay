@@ -31,7 +31,7 @@
         return { vw, contentLeft, contentRight };
     }
 
-    function pickHorizontalPlacement(scale) {
+    function getGutterMetrics(scale = 1.15) {
         const { vw, contentLeft, contentRight } = getSideGutters();
         const halfBalloon = 34 * scale;
         const maxSway = 26;
@@ -40,20 +40,44 @@
         const rightMin = contentRight + halfBalloon + swayPad;
         const leftSpan = leftMax - (halfBalloon + 8);
         const rightSpan = (vw - halfBalloon - 8) - rightMin;
+        const hasGutters = leftSpan > 20 && rightSpan > 20;
+        return { vw, contentLeft, contentRight, halfBalloon, maxSway, leftMax, rightMin, hasGutters };
+    }
 
-        if (leftSpan > 20 && rightSpan > 20) {
-            layer.classList.remove("balloons-backdrop");
+    function syncBackdropState() {
+        const { contentLeft, contentRight, hasGutters } = getGutterMetrics();
+        if (!hasGutters) {
+            layer.classList.add("balloons-backdrop");
+            return;
+        }
+
+        const safeLeft = contentLeft - 16;
+        const safeRight = contentRight + 16;
+        for (const balloon of layer.querySelectorAll(".balloon:not(.balloon-static)")) {
+            const rect = balloon.getBoundingClientRect();
+            if (balloon.dataset.backdrop === "1" || (rect.right > safeLeft && rect.left < safeRight)) {
+                balloon.remove();
+            }
+        }
+        layer.classList.remove("balloons-backdrop");
+    }
+
+    function pickHorizontalPlacement(scale) {
+        const { vw, halfBalloon, maxSway, leftMax, rightMin, hasGutters } = getGutterMetrics(scale);
+
+        if (hasGutters) {
+            syncBackdropState();
             const useLeft = Math.random() < 0.5;
             const minX = useLeft ? halfBalloon + 8 : rightMin;
             const maxX = useLeft ? leftMax : vw - halfBalloon - 8;
             const x = rand(minX, maxX);
             const swayDistance = rand(12, maxSway) * (Math.random() < 0.5 ? -1 : 1);
-            return { leftPct: (x / vw) * 100, swayDistance };
+            return { leftPct: (x / vw) * 100, swayDistance, isBackdrop: false };
         }
 
         layer.classList.add("balloons-backdrop");
         const swayDistance = rand(12, 24) * (Math.random() < 0.5 ? -1 : 1);
-        return { leftPct: rand(6, 94), swayDistance };
+        return { leftPct: rand(6, 94), swayDistance, isBackdrop: true };
     }
 
     function buildBalloonSvg(color, gradId) {
@@ -176,11 +200,14 @@
             wrapper.style.bottom = `${staticCorner.bottom}px`;
             wrapper.style.setProperty("--static-tilt", `${staticCorner.tilt}deg`);
         } else {
-            const { leftPct, swayDistance } = pickHorizontalPlacement(scale);
+            const { leftPct, swayDistance, isBackdrop } = pickHorizontalPlacement(scale);
             const duration = isForeground ? rand(9.5, 14) : rand(13.5, 19);
             const swayDuration = rand(3.2, 5.4);
             const tilt = rand(3, 7) * (Math.random() < 0.5 ? -1 : 1);
 
+            if (isBackdrop) {
+                wrapper.dataset.backdrop = "1";
+            }
             wrapper.style.left = `${leftPct.toFixed(2)}vw`;
             wrapper.style.setProperty("--float-duration", `${duration.toFixed(2)}s`);
             wrapper.style.setProperty("--float-delay", `${delay.toFixed(2)}s`);
@@ -232,6 +259,8 @@
         }
         return;
     }
+
+    window.addEventListener("resize", syncBackdropState);
 
     for (let i = 0; i < INITIAL_BURST; i++) {
         spawnBalloon({ delay: rand(0, 2.2) });
