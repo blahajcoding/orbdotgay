@@ -4,12 +4,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>hello internet</title>
-    <link rel="stylesheet" href="style.css?v=3">
+    <link rel="stylesheet" href="style.css?v=4">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css" />
     <script src="https://cdn.jsdelivr.net/npm/htmx.org@2.0.8/dist/htmx.min.js"></script>
+    <script src="balloons.js" defer></script>
 </head>
 
 <body>
+    <div class="birthday-balloons" aria-hidden="true"></div>
     <div class="container">
         <div class="contents slide-content" hx-get="/contents/home.html" hx-swap="innerHTML transition:true" hx-trigger="load" aria-live="polite" aria-atomic="true">
 

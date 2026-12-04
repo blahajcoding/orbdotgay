@@ -716,3 +716,128 @@ h3 {
   background: rgba(236, 209, 255, 0.45);
   border-radius: 10px;
 }
+
+.birthday-balloons {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 50;
+}
+
+.balloon {
+  position: absolute;
+  bottom: 0;
+  width: 58px;
+  transform: translate3d(-50%, 140px, 0);
+  opacity: var(--balloon-opacity, 0.88);
+  animation: balloon-float var(--float-duration, 12s) linear var(--float-delay, 0s) forwards;
+  will-change: transform;
+}
+
+.balloon-static {
+  animation: none;
+  transform: translate3d(-50%, 0, 0) scale(var(--balloon-scale, 1)) rotate(var(--static-tilt, 0deg));
+}
+
+.balloon-sway {
+  transform: scale(var(--balloon-scale, 1));
+  animation: balloon-sway var(--sway-duration, 4s) ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+.balloon-static .balloon-sway {
+  animation: none;
+  transform: none;
+}
+
+.balloon-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 8px 18px rgba(10, 2, 18, 0.42));
+}
+
+.balloon-body {
+  pointer-events: auto;
+  cursor: pointer;
+  transition: filter 0.18s ease;
+}
+
+.balloon-body:hover {
+  filter: brightness(1.14);
+}
+
+.balloon-popping .balloon-svg {
+  animation: balloon-pop 0.16s ease-out forwards;
+}
+
+.balloon-burst {
+  position: fixed;
+  pointer-events: none;
+  z-index: 51;
+}
+
+.balloon-spark {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  transform: translate(-50%, -50%);
+  animation: spark-burst 0.48s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes balloon-float {
+  from {
+    transform: translate3d(-50%, 140px, 0);
+  }
+  to {
+    transform: translate3d(-50%, calc(-100dvh - 180px), 0);
+  }
+}
+
+@keyframes balloon-sway {
+  from {
+    transform: translate3d(calc(var(--sway-distance, 20px) * -0.5), 0, 0)
+      rotate(calc(var(--sway-tilt, 5deg) * -1))
+      scale(var(--balloon-scale, 1));
+  }
+  to {
+    transform: translate3d(calc(var(--sway-distance, 20px) * 0.5), 0, 0)
+      rotate(var(--sway-tilt, 5deg))
+      scale(var(--balloon-scale, 1));
+  }
+}
+
+@keyframes balloon-pop {
+  0% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.24);
+    opacity: 0.7;
+  }
+  100% {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+}
+
+@keyframes spark-burst {
+  0% {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(0.2);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .balloon,
+  .balloon-sway {
+    animation: none !important;
+  }
+}
