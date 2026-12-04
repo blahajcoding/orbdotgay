@@ -727,102 +727,223 @@ h3 {
   z-index: 50;
 }
 
+.confetti-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 52;
+}
+
 .balloon {
+  --k: 2.25px;
   position: absolute;
-  bottom: 0;
-  width: 58px;
-  transform: translate3d(-50%, 140px, 0);
-  opacity: var(--balloon-opacity, 0.88);
-  animation: balloon-float var(--float-duration, 12s) linear var(--float-delay, 0s) forwards;
+  left: 0;
+  top: 0;
+  width: calc(var(--k) * 26);
+  height: calc(var(--k) * 30);
+  opacity: var(--balloon-opacity, 0.9);
   will-change: transform;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 .balloon-static {
-  animation: none;
+  top: auto;
+  bottom: 0;
   transform: translate3d(-50%, 0, 0) scale(var(--balloon-scale, 1)) rotate(var(--static-tilt, 0deg));
 }
 
-.balloon-sway {
-  transform: scale(var(--balloon-scale, 1));
-  animation: balloon-sway var(--sway-duration, 4s) ease-in-out infinite alternate;
-  will-change: transform;
+.balloon-blue {
+  --c: #4d88b5;
+  --hl: #8fc4e8;
+  --glow: #66a6d4;
+  --dk: #2f5f87;
+  --dk2: #1c3a57;
+  --str1: #3b6380;
+  --str2: #8fbcd9;
+  --str3: #5e90b3;
 }
 
-.balloon-static .balloon-sway {
-  animation: none;
-  transform: none;
+.balloon-pink {
+  --c: #b0578a;
+  --hl: #e39bc4;
+  --glow: #cc74a6;
+  --dk: #7d325e;
+  --dk2: #4f1c3b;
+  --str1: #7a4263;
+  --str2: #d696bc;
+  --str3: #a35e87;
 }
 
-.balloon-svg {
-  display: block;
-  width: 100%;
-  height: auto;
-  filter: drop-shadow(0 8px 18px rgba(10, 2, 18, 0.42));
+.balloon-purple {
+  --c: #7f54b0;
+  --hl: #bf9ce8;
+  --glow: #9c72cc;
+  --dk: #543280;
+  --dk2: #331c54;
+  --str1: #5a3e7d;
+  --str2: #b999de;
+  --str3: #835eab;
 }
 
 .balloon-body {
+  position: relative;
+  width: 100%;
+  height: 100%;
   pointer-events: auto;
-  cursor: pointer;
+  cursor: grab;
+  touch-action: none;
+  filter: drop-shadow(0 8px 16px rgba(10, 2, 18, 0.45));
   transition: filter 0.18s ease;
 }
 
 .balloon-body:hover {
-  filter: brightness(1.14);
+  filter: drop-shadow(0 10px 20px rgba(10, 2, 18, 0.55)) brightness(1.08);
 }
 
-.balloon-popping .balloon-svg {
-  animation: balloon-pop 0.16s ease-out forwards;
+.balloon-dragging .balloon-body {
+  cursor: grabbing;
+  filter: drop-shadow(0 14px 24px rgba(10, 2, 18, 0.65)) brightness(1.1);
 }
 
-.balloon-burst {
-  position: fixed;
-  pointer-events: none;
-  z-index: 51;
+.balloon-popping .balloon-body {
+  animation: balloon-pop 0.15s ease-out forwards;
 }
 
-.balloon-confetti {
+.balloon .skin {
   position: absolute;
-  border-radius: 2px;
-  transform: translate(-50%, -50%);
-  animation: confetti-pop var(--confetti-dur, 0.95s) cubic-bezier(0.12, 0.8, 0.28, 1) forwards;
-  will-change: transform, opacity;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 50% 50% 50% 50% / 42% 42% 58% 58%;
+  background:
+    radial-gradient(ellipse 45% 38% at 68% 26%, color-mix(in oklab, var(--hl) 32%, transparent) 0%, transparent 100%),
+    radial-gradient(ellipse 55% 35% at 40% 86%, color-mix(in oklab, var(--glow) 45%, transparent) 0%, transparent 100%),
+    radial-gradient(ellipse 25% 45% at 14% 48%, color-mix(in oklab, var(--hl) 24%, transparent) 0%, transparent 100%),
+    radial-gradient(ellipse 95% 90% at 60% 38%, var(--c) 26%, var(--dk) 76%, var(--dk2) 100%);
+  box-shadow:
+    inset 0 0 calc(var(--k) * 1.4) color-mix(in oklab, var(--dk2) 72%, transparent),
+    inset calc(var(--k) * -1.2) calc(var(--k) * -0.6) calc(var(--k) * 2.4) color-mix(in oklab, var(--dk2) 48%, transparent),
+    inset calc(var(--k) * 0.5) calc(var(--k) * -0.7) calc(var(--k) * 0.7) color-mix(in oklab, var(--glow) 35%, transparent);
 }
 
-.confetti-ribbon {
-  width: 9px;
-  height: 4px;
+.balloon .skin::before {
+  content: "";
+  position: absolute;
+  left: 56%;
+  top: 11%;
+  width: 22%;
+  height: 27%;
+  border-radius: 34% 46% 40% 30% / 30% 40% 44% 40%;
+  transform: rotate(14deg) skewY(-6deg);
+  background: linear-gradient(165deg, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0.24) 48%, rgba(255, 255, 255, 0.08) 85%, rgba(255, 255, 255, 0) 100%);
+  filter: blur(calc(var(--k) * 0.22));
 }
 
-.confetti-square {
-  width: 6px;
-  height: 6px;
+.balloon .skin::after {
+  content: "";
+  position: absolute;
+  left: 9%;
+  top: 27%;
+  width: 7%;
+  height: 26%;
+  border-radius: 50%;
+  transform: rotate(10deg);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.26), rgba(255, 255, 255, 0.04));
+  filter: blur(calc(var(--k) * 0.55));
 }
 
-.confetti-dot {
-  width: 5px;
-  height: 5px;
-  border-radius: 999px;
+.balloon .glint {
+  position: absolute;
+  left: 63%;
+  top: 58%;
+  width: 13%;
+  height: 15%;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.1);
+  filter: blur(var(--k));
 }
 
-@keyframes balloon-float {
-  from {
-    transform: translate3d(-50%, 140px, 0);
+.balloon .neck {
+  position: absolute;
+  left: 42%;
+  bottom: -3.2%;
+  width: 16%;
+  height: 9%;
+  clip-path: polygon(0 0, 100% 0, 60% 100%, 40% 100%);
+  background: linear-gradient(90deg, var(--dk2), var(--dk) 40%, var(--c) 55%, var(--dk2));
+}
+
+.balloon .knot {
+  position: absolute;
+  left: 50%;
+  bottom: -7.4%;
+  width: 8.5%;
+  height: 5%;
+  translate: -50% 0;
+  border-radius: 35% 35% 50% 50% / 25% 25% 75% 75%;
+  background:
+    radial-gradient(ellipse 40% 30% at 38% 40%, color-mix(in oklab, var(--hl) 45%, transparent), transparent),
+    radial-gradient(ellipse 80% 90% at 50% 30%, var(--c) 20%, var(--dk) 60%, var(--dk2) 100%);
+  box-shadow: inset 0 calc(var(--k) * -0.25) calc(var(--k) * 0.3) color-mix(in oklab, var(--dk2) 80%, #000);
+}
+
+.balloon .knot::before {
+  content: "";
+  position: absolute;
+  left: 28%;
+  top: -22%;
+  width: 44%;
+  height: 40%;
+  border-radius: 40%;
+  background: linear-gradient(90deg, var(--dk2), var(--dk), var(--dk2));
+}
+
+.balloon .knot::after {
+  content: "";
+  position: absolute;
+  left: 12%;
+  bottom: -14%;
+  width: 76%;
+  height: 34%;
+  border-radius: 50%;
+  background: linear-gradient(180deg, var(--dk), var(--dk2));
+  box-shadow: inset 0 calc(var(--k) * 0.1) calc(var(--k) * 0.15) color-mix(in oklab, var(--hl) 40%, transparent);
+}
+
+.balloon .balloon-string {
+  position: absolute;
+  left: 50%;
+  top: calc(100% + var(--k) * 1.4);
+  z-index: -1;
+  pointer-events: none;
+}
+
+.balloon .seg {
+  position: absolute;
+  left: calc(var(--k) * -0.28);
+  top: 0;
+  width: calc(var(--k) * 0.56);
+  height: calc(var(--k) * 7.5);
+  transform-origin: 50% 0;
+  border-radius: var(--k);
+  opacity: 0.62;
+  background: linear-gradient(90deg, var(--str1), var(--str2) 45%, var(--str3) 70%, var(--str1));
+  animation: balloon-whip 6.4s ease-in-out infinite;
+  animation-delay: var(--d);
+}
+
+.balloon .seg .seg {
+  top: calc(100% - var(--k) * 0.25);
+}
+
+@keyframes balloon-whip {
+  0%, 100% {
+    rotate: 6.5deg;
   }
-  to {
-    transform: translate3d(-50%, calc(-100dvh - 180px), 0);
-  }
-}
-
-@keyframes balloon-sway {
-  from {
-    transform: translate3d(calc(var(--sway-distance, 20px) * -0.5), 0, 0)
-      rotate(calc(var(--sway-tilt, 5deg) * -1))
-      scale(var(--balloon-scale, 1));
-  }
-  to {
-    transform: translate3d(calc(var(--sway-distance, 20px) * 0.5), 0, 0)
-      rotate(var(--sway-tilt, 5deg))
-      scale(var(--balloon-scale, 1));
+  50% {
+    rotate: -7.5deg;
   }
 }
 
@@ -832,32 +953,11 @@ h3 {
     opacity: 1;
   }
   50% {
-    transform: scale(1.24);
+    transform: scale(1.22);
     opacity: 0.7;
   }
   100% {
-    transform: scale(0.3);
-    opacity: 0;
-  }
-}
-
-@keyframes confetti-pop {
-  0% {
-    transform: translate3d(-50%, -50%, 0) scale(0.9) rotate(0deg);
-    opacity: 1;
-  }
-  32% {
-    transform: translate3d(calc(-50% + var(--dx)), calc(-50% + var(--dy)), 0)
-      scale(1.05)
-      rotate(calc(var(--rot) * 0.45))
-      rotateX(160deg);
-    opacity: 1;
-  }
-  100% {
-    transform: translate3d(calc(-50% + var(--fx)), calc(-50% + var(--fy)), 0)
-      scale(0.65)
-      rotate(var(--rot))
-      rotateX(480deg);
+    transform: scale(0.25);
     opacity: 0;
   }
 }
@@ -867,7 +967,7 @@ h3 {
 }
 
 .birthday-balloons.balloons-backdrop .balloon {
-  opacity: calc(var(--balloon-opacity, 0.88) * 0.5);
+  opacity: calc(var(--balloon-opacity, 0.9) * 0.5);
 }
 
 .birthday-balloons.balloons-backdrop .balloon-body {
@@ -881,7 +981,7 @@ h3 {
   }
 
   .balloon {
-    opacity: calc(var(--balloon-opacity, 0.88) * 0.5);
+    opacity: calc(var(--balloon-opacity, 0.9) * 0.5);
   }
 
   .balloon-body {
@@ -891,8 +991,7 @@ h3 {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .balloon,
-  .balloon-sway {
+  .balloon .seg {
     animation: none !important;
   }
 }
