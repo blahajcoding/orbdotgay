@@ -38,6 +38,8 @@ h1 {
     -moz-box-sizing: border-box;
     box-sizing: border-box;
     view-transition-name: mrow;
+    position: relative;
+    z-index: 1;
     padding: 48px;
     overflow: auto;
     overflow-x: hidden;
@@ -832,6 +834,34 @@ h3 {
   100% {
     transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(0.2);
     opacity: 0;
+  }
+}
+
+.birthday-balloons.balloons-backdrop {
+  z-index: 0;
+}
+
+.birthday-balloons.balloons-backdrop .balloon {
+  opacity: calc(var(--balloon-opacity, 0.88) * 0.5);
+}
+
+.birthday-balloons.balloons-backdrop .balloon-body {
+  pointer-events: none;
+  cursor: default;
+}
+
+@media (max-width: 860px) {
+  .birthday-balloons {
+    z-index: 0;
+  }
+
+  .balloon {
+    opacity: calc(var(--balloon-opacity, 0.88) * 0.5);
+  }
+
+  .balloon-body {
+    pointer-events: none;
+    cursor: default;
   }
 }
 

@@ -21,11 +21,39 @@
     const rand = (min, max) => min + Math.random() * (max - min);
     const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
 
-    function pickHorizontalPosition() {
-        if (window.innerWidth > 900 && Math.random() < 0.72) {
-            return Math.random() < 0.5 ? rand(3, 27) : rand(73, 95);
+    function getSideGutters() {
+        const vw = window.innerWidth;
+        const contents = document.querySelector(".contents");
+        const rect = contents ? contents.getBoundingClientRect() : null;
+        const hasWidth = rect && rect.width > 0;
+        const contentLeft = hasWidth ? rect.left : Math.max(0, (vw - 560) / 2);
+        const contentRight = hasWidth ? rect.right : Math.min(vw, (vw + 560) / 2);
+        return { vw, contentLeft, contentRight };
+    }
+
+    function pickHorizontalPlacement(scale) {
+        const { vw, contentLeft, contentRight } = getSideGutters();
+        const halfBalloon = 34 * scale;
+        const maxSway = 26;
+        const swayPad = maxSway / 2 + 12;
+        const leftMax = contentLeft - halfBalloon - swayPad;
+        const rightMin = contentRight + halfBalloon + swayPad;
+        const leftSpan = leftMax - (halfBalloon + 8);
+        const rightSpan = (vw - halfBalloon - 8) - rightMin;
+
+        if (leftSpan > 20 && rightSpan > 20) {
+            layer.classList.remove("balloons-backdrop");
+            const useLeft = Math.random() < 0.5;
+            const minX = useLeft ? halfBalloon + 8 : rightMin;
+            const maxX = useLeft ? leftMax : vw - halfBalloon - 8;
+            const x = rand(minX, maxX);
+            const swayDistance = rand(12, maxSway) * (Math.random() < 0.5 ? -1 : 1);
+            return { leftPct: (x / vw) * 100, swayDistance };
         }
-        return rand(4, 94);
+
+        layer.classList.add("balloons-backdrop");
+        const swayDistance = rand(12, 24) * (Math.random() < 0.5 ? -1 : 1);
+        return { leftPct: rand(6, 94), swayDistance };
     }
 
     function buildBalloonSvg(color, gradId) {
@@ -137,7 +165,6 @@
 
         const wrapper = document.createElement("div");
         wrapper.className = staticCorner ? "balloon balloon-static" : "balloon";
-        wrapper.style.left = `${staticCorner ? staticCorner.left : pickHorizontalPosition()}vw`;
         wrapper.style.setProperty("--balloon-scale", scale.toFixed(2));
         wrapper.style.setProperty(
             "--balloon-opacity",
@@ -145,14 +172,16 @@
         );
 
         if (staticCorner) {
+            wrapper.style.left = `${staticCorner.left}vw`;
             wrapper.style.bottom = `${staticCorner.bottom}px`;
             wrapper.style.setProperty("--static-tilt", `${staticCorner.tilt}deg`);
         } else {
+            const { leftPct, swayDistance } = pickHorizontalPlacement(scale);
             const duration = isForeground ? rand(9.5, 14) : rand(13.5, 19);
             const swayDuration = rand(3.2, 5.4);
-            const swayDistance = rand(14, 34) * (Math.random() < 0.5 ? -1 : 1);
             const tilt = rand(3, 7) * (Math.random() < 0.5 ? -1 : 1);
 
+            wrapper.style.left = `${leftPct.toFixed(2)}vw`;
             wrapper.style.setProperty("--float-duration", `${duration.toFixed(2)}s`);
             wrapper.style.setProperty("--float-delay", `${delay.toFixed(2)}s`);
             wrapper.style.setProperty("--sway-duration", `${swayDuration.toFixed(2)}s`);
