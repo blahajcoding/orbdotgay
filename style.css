@@ -37,13 +37,16 @@ h1 {
     -webkit-box-sizing: border-box;
     -moz-box-sizing: border-box;
     box-sizing: border-box;
-    view-transition-name: mrow;
     position: relative;
     z-index: 1;
     padding: 48px;
     overflow: auto;
     overflow-x: hidden;
     padding-bottom: 64px;
+}
+
+html:active-view-transition .container {
+    view-transition-name: mrow;
 }
 
 footer {
@@ -414,6 +417,7 @@ html:active-view-transition .contents {
     border-radius: 24px;
     border: 1px solid rgba(255, 255, 255, 0.036);
     justify-content: space-between;
+    backdrop-filter: blur(8px);
 }
 
 .project-grid {
